@@ -1,0 +1,2146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050705" />
+    <title>LUDKA.NET — the pit accepts your browser</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23050705'/%3E%3Ctext x='32' y='44' font-size='40' text-anchor='middle'%3E🍀%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #050705;
+        --panel: #0b120b;
+        --panel2: #101a10;
+        --felt: #0e1a0e;
+        --line: rgba(125, 255, 125, 0.16);
+        --line2: rgba(125, 255, 125, 0.34);
+        --phos: #7dff7d;
+        --phos2: #39ff6b;
+        --dim: #5f8f5f;
+        --faint: #3f5f3f;
+        --bone: #e8e4d8;
+        --amber: #ffb000;
+        --blood: #ff2b2b;
+        --blood2: #7a0e0e;
+        --rust: #8a5a2b;
+        --disp: "VT323", "Courier New", monospace;
+        --mono: "IBM Plex Mono", "Courier New", monospace;
+        --cell: clamp(64px, 20vw, 96px);
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        background: var(--bg);
+        color: var(--bone);
+        font-family: var(--mono);
+        font-size: 14px;
+        line-height: 1.55;
+        min-height: 100vh;
+        overflow-x: hidden;
+        background-image:
+          radial-gradient(
+            900px 500px at 50% -10%,
+            rgba(57, 255, 107, 0.07),
+            transparent 70%
+          ),
+          radial-gradient(
+            700px 400px at 85% 110%,
+            rgba(255, 43, 43, 0.05),
+            transparent 70%
+          );
+      }
+      ::selection {
+        background: var(--blood2);
+        color: var(--bone);
+      }
+      :focus-visible {
+        outline: 2px solid var(--amber);
+        outline-offset: 2px;
+      }
+      button {
+        font-family: inherit;
+        cursor: pointer;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--disp);
+        font-weight: 400;
+        letter-spacing: 0.02em;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+      }
+      ::-webkit-scrollbar {
+        width: 10px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #060906;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #1d331d;
+        border: 2px solid #060906;
+        border-radius: 6px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #2c4d2c;
+      }
+      html {
+        scrollbar-color: #1d331d #060906;
+        scrollbar-width: thin;
+      }
+
+      /* CRT layer */
+      .crt {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        pointer-events: none;
+      }
+      .crt::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.24) 0 1px,
+          transparent 1px 3px
+        );
+        animation: flick 3.7s steps(3) infinite;
+      }
+      .crt::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          120% 90% at 50% 45%,
+          transparent 55%,
+          rgba(0, 0, 0, 0.55) 100%
+        );
+      }
+      .grain {
+        position: fixed;
+        inset: 0;
+        z-index: 91;
+        pointer-events: none;
+        opacity: 0.06;
+        mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+      @keyframes flick {
+        0%,
+        100% {
+          opacity: 0.85;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      #hellfx {
+        position: fixed;
+        inset: 0;
+        z-index: 95;
+        pointer-events: none;
+        opacity: 0;
+        background: radial-gradient(
+          circle at 50% 60%,
+          rgba(255, 43, 43, 0.5),
+          rgba(122, 14, 14, 0.75)
+        );
+      }
+      body.hell #hellfx {
+        animation: hellpulse 2.2s ease-out;
+      }
+      @keyframes hellpulse {
+        0% {
+          opacity: 0;
+        }
+        12% {
+          opacity: 1;
+        }
+        30% {
+          opacity: 0.35;
+        }
+        45% {
+          opacity: 0.9;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+      body.hell .cab {
+        animation: shake 0.5s linear 2;
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translate(0);
+        }
+        20% {
+          transform: translate(-5px, 3px);
+        }
+        40% {
+          transform: translate(5px, -3px);
+        }
+        60% {
+          transform: translate(-4px, -2px);
+        }
+        80% {
+          transform: translate(4px, 2px);
+        }
+      }
+
+      /* header */
+      header {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        padding: 16px clamp(14px, 3vw, 32px);
+        border-bottom: 1px solid var(--line);
+      }
+      .logo {
+        font-family: var(--disp);
+        font-size: 2rem;
+        color: var(--phos);
+        text-shadow: 0 0 12px rgba(125, 255, 125, 0.7);
+        line-height: 1;
+      }
+      .logo em {
+        font-style: normal;
+        color: var(--blood);
+        text-shadow: 0 0 12px rgba(255, 43, 43, 0.7);
+      }
+      .tag {
+        font-size: 0.68rem;
+        color: var(--dim);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .hbtns {
+        margin-left: auto;
+        display: flex;
+        gap: 8px;
+      }
+      .hbtn {
+        background: var(--panel);
+        border: 1px solid var(--line2);
+        color: var(--phos);
+        padding: 8px 13px;
+        font-family: var(--disp);
+        font-size: 1.05rem;
+        transition: 0.15s;
+      }
+      .hbtn:hover {
+        background: var(--panel2);
+        box-shadow: 0 0 14px rgba(125, 255, 125, 0.25);
+        transform: translateY(-1px);
+      }
+      .hbtn:active {
+        transform: translateY(1px);
+      }
+      .hbtn:disabled {
+        opacity: 0.4;
+        cursor: default;
+        transform: none;
+        box-shadow: none;
+      }
+
+      /* layout */
+      main {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 20px;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 22px clamp(14px, 3vw, 32px) 60px;
+      }
+      @media (max-width: 980px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* cabinet */
+      .cab {
+        border: 2px solid #233523;
+        border-radius: 14px;
+        background: linear-gradient(180deg, #141f14, #0a110a 60%, #081008);
+        box-shadow:
+          inset 0 0 0 1px rgba(0, 0, 0, 0.7),
+          inset 0 2px 0 rgba(125, 255, 125, 0.08),
+          0 24px 60px rgba(0, 0, 0, 0.6);
+        padding: 18px;
+        position: relative;
+      }
+      .cab::before,
+      .cab::after {
+        content: "";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #c9b98a, #5b4a26 70%);
+        box-shadow: 0 1px 2px #000;
+      }
+      .cab::before {
+        top: 8px;
+        left: 8px;
+      }
+      .cab::after {
+        top: 8px;
+        right: 8px;
+      }
+      .sign {
+        text-align: center;
+        margin-bottom: 14px;
+      }
+      .bulbs {
+        height: 10px;
+        margin: 0 auto 8px;
+        max-width: 420px;
+        background-image: radial-gradient(
+          circle at 5px 5px,
+          var(--amber) 2.2px,
+          rgba(255, 176, 0, 0.14) 3px,
+          transparent 4px
+        );
+        background-size: 16px 10px;
+        animation: chase 1s steps(2) infinite;
+        filter: drop-shadow(0 0 6px rgba(255, 176, 0, 0.6));
+      }
+      @keyframes chase {
+        to {
+          background-position: 16px 0;
+        }
+      }
+      .sign h1 {
+        font-size: clamp(2.2rem, 6vw, 3.4rem);
+        color: var(--phos);
+        text-shadow: 0 0 18px rgba(125, 255, 125, 0.8);
+        line-height: 0.9;
+      }
+      .jp {
+        font-family: var(--disp);
+        font-size: 1.1rem;
+        color: var(--blood);
+        letter-spacing: 0.5em;
+        text-shadow: 0 0 12px rgba(255, 43, 43, 0.8);
+        animation: jpblink 1.4s steps(1) infinite;
+      }
+      @keyframes jpblink {
+        50% {
+          opacity: 0.25;
+        }
+      }
+
+      .reels-wrap {
+        position: relative;
+        background: var(--felt);
+        border: 2px solid #2c442c;
+        border-radius: 10px;
+        padding: 14px;
+        box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8);
+      }
+      .reels {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        position: relative;
+      }
+      .reels::after {
+        content: "";
+        position: absolute;
+        left: -6px;
+        right: -6px;
+        top: 50%;
+        height: var(--cell);
+        transform: translateY(-50%);
+        border-top: 1px dashed rgba(255, 176, 0, 0.55);
+        border-bottom: 1px dashed rgba(255, 176, 0, 0.55);
+        pointer-events: none;
+        box-shadow: 0 0 18px rgba(255, 176, 0, 0.12) inset;
+      }
+      .window {
+        height: calc(var(--cell) * 3);
+        overflow: hidden;
+        background: linear-gradient(
+          180deg,
+          #050a05,
+          #0c150c 20%,
+          #0c150c 80%,
+          #050a05
+        );
+        border: 1px solid #1c2e1c;
+        border-radius: 6px;
+        position: relative;
+      }
+      .window::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: linear-gradient(
+          180deg,
+          rgba(0, 0, 0, 0.75),
+          transparent 28%,
+          transparent 72%,
+          rgba(0, 0, 0, 0.75)
+        );
+      }
+      .window.landed {
+        box-shadow:
+          0 0 0 1px rgba(255, 176, 0, 0.5),
+          0 0 18px rgba(255, 176, 0, 0.25);
+      }
+      .strip {
+        will-change: transform;
+      }
+      .strip.blurred .cell span {
+        filter: blur(1.6px);
+      }
+      .cell {
+        height: var(--cell);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: calc(var(--cell) * 0.52);
+        font-family: var(--disp);
+      }
+      .cell span {
+        line-height: 1;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+      }
+      .cell.sym-seven span {
+        color: var(--blood);
+        font-size: calc(var(--cell) * 0.72);
+        text-shadow: 0 0 14px rgba(255, 43, 43, 0.8);
+      }
+      .cell.sym-hell span {
+        color: var(--blood);
+        font-size: calc(var(--cell) * 0.42);
+        letter-spacing: 0.06em;
+        text-shadow: 0 0 16px rgba(255, 43, 43, 0.9);
+        animation: jpblink 0.8s steps(1) infinite;
+      }
+      .cell.hit span {
+        animation: hitpop 0.8s ease-out;
+      }
+      @keyframes hitpop {
+        0% {
+          transform: scale(1);
+        }
+        25% {
+          transform: scale(1.35);
+          filter: drop-shadow(0 0 14px var(--amber));
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      #popupLayer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 5;
+      }
+      .pop {
+        position: absolute;
+        left: 50%;
+        top: 38%;
+        transform: translate(-50%, 0);
+        font-family: var(--disp);
+        font-size: 2.4rem;
+        color: var(--amber);
+        text-shadow: 0 0 16px rgba(255, 176, 0, 0.9);
+        animation: rise 1.3s ease-out forwards;
+      }
+      .pop.hellpop {
+        color: var(--blood);
+        text-shadow: 0 0 18px rgba(255, 43, 43, 1);
+      }
+      @keyframes rise {
+        to {
+          transform: translate(-50%, -70px);
+          opacity: 0;
+        }
+      }
+
+      .controls {
+        display: flex;
+        gap: 12px;
+        align-items: stretch;
+        flex-wrap: wrap;
+        margin-top: 16px;
+      }
+      .readout {
+        flex: 1;
+        min-width: 120px;
+        background: #060a06;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 12px;
+        text-align: center;
+      }
+      .readout b {
+        display: block;
+        font-family: var(--disp);
+        font-size: 1.9rem;
+        color: var(--amber);
+        text-shadow: 0 0 10px rgba(255, 176, 0, 0.6);
+        line-height: 1;
+      }
+      .readout span {
+        font-size: 0.62rem;
+        color: var(--dim);
+        letter-spacing: 0.18em;
+      }
+      .betbox {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #060a06;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 6px 10px;
+      }
+      .betbox button {
+        width: 34px;
+        height: 34px;
+        background: var(--panel2);
+        border: 1px solid var(--line2);
+        color: var(--phos);
+        font-family: var(--disp);
+        font-size: 1.4rem;
+        line-height: 1;
+      }
+      .betbox button:hover:not(:disabled) {
+        box-shadow: 0 0 10px rgba(125, 255, 125, 0.3);
+      }
+      .betbox button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      .betbox .bv {
+        min-width: 52px;
+        text-align: center;
+      }
+      .betbox .bv b {
+        font-family: var(--disp);
+        font-size: 1.7rem;
+        color: var(--phos);
+        display: block;
+        line-height: 1;
+      }
+      .betbox .bv span {
+        font-size: 0.6rem;
+        color: var(--dim);
+        letter-spacing: 0.18em;
+      }
+      #spinBtn {
+        flex: 2;
+        min-width: 170px;
+        font-family: var(--disp);
+        font-size: 2rem;
+        letter-spacing: 0.12em;
+        color: var(--bone);
+        background: linear-gradient(180deg, #a11212, #5c0808);
+        border: 2px solid #ff5b5b;
+        border-radius: 10px;
+        padding: 10px 20px;
+        text-shadow: 0 2px 0 #000;
+        box-shadow:
+          0 6px 0 #3a0505,
+          0 0 26px rgba(255, 43, 43, 0.35);
+        transition: 0.1s;
+      }
+      #spinBtn:hover:not(:disabled) {
+        filter: brightness(1.15);
+      }
+      #spinBtn:active:not(:disabled) {
+        transform: translateY(4px);
+        box-shadow: 0 2px 0 #3a0505;
+      }
+      #spinBtn:disabled {
+        filter: grayscale(0.6) brightness(0.6);
+        cursor: default;
+        box-shadow: 0 6px 0 #222;
+      }
+      #begBtn {
+        width: 100%;
+        margin-top: 10px;
+        background: transparent;
+        border: 1px dashed var(--amber);
+        color: var(--amber);
+        font-family: var(--disp);
+        font-size: 1.1rem;
+        padding: 8px;
+        letter-spacing: 0.08em;
+      }
+      #begBtn:hover {
+        background: rgba(255, 176, 0, 0.08);
+      }
+      .hint {
+        margin-top: 10px;
+        text-align: center;
+        font-size: 0.66rem;
+        color: var(--faint);
+        letter-spacing: 0.1em;
+      }
+
+      /* side panels */
+      .side {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px 16px;
+      }
+      .card h2 {
+        font-size: 1.35rem;
+        color: var(--phos);
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .card h2 small {
+        font-family: var(--mono);
+        font-size: 0.62rem;
+        color: var(--dim);
+        letter-spacing: 0.14em;
+        margin-left: auto;
+      }
+      .deadline .rent {
+        font-family: var(--disp);
+        font-size: 2.6rem;
+        color: var(--amber);
+        text-shadow: 0 0 12px rgba(255, 176, 0, 0.5);
+        line-height: 1;
+      }
+      .deadline .rl {
+        font-size: 0.66rem;
+        color: var(--dim);
+        letter-spacing: 0.16em;
+        margin-bottom: 8px;
+      }
+      .pips {
+        display: flex;
+        gap: 6px;
+        margin: 10px 0 4px;
+      }
+      .pip {
+        width: 16px;
+        height: 16px;
+        border: 1px solid var(--line2);
+        border-radius: 3px;
+        background: #060a06;
+      }
+      .pip.on {
+        background: var(--phos2);
+        box-shadow: 0 0 8px rgba(57, 255, 107, 0.7);
+      }
+      .pip.last {
+        border-color: var(--blood);
+        animation: jpblink 0.7s steps(1) infinite;
+      }
+      .pip.on.last {
+        background: var(--blood);
+        box-shadow: 0 0 10px rgba(255, 43, 43, 0.8);
+      }
+      .charmchips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .cchip {
+        border: 1px solid var(--line2);
+        background: var(--panel2);
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 0.78rem;
+      }
+      .cchip b {
+        color: var(--amber);
+      }
+      .empty {
+        color: var(--faint);
+        font-size: 0.75rem;
+        font-style: italic;
+      }
+      .pt {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.78rem;
+      }
+      .pt td {
+        padding: 4px 2px;
+        border-top: 1px solid var(--line);
+      }
+      .pt td:first-child {
+        font-size: 1rem;
+      }
+      .pt td:last-child,
+      .pt td:nth-child(3) {
+        text-align: right;
+        font-family: var(--disp);
+        font-size: 1rem;
+        color: var(--amber);
+      }
+      .pt tr.hellrow td {
+        color: var(--blood);
+      }
+      .pt tr.hellrow td:last-child,
+      .pt tr.hellrow td:nth-child(3) {
+        color: var(--blood);
+      }
+      #logList {
+        list-style: none;
+        max-height: 150px;
+        overflow-y: auto;
+        font-size: 0.74rem;
+      }
+      #logList li {
+        padding: 3px 0;
+        border-top: 1px dashed var(--line);
+      }
+      .l-win {
+        color: var(--phos2);
+      }
+      .l-ok {
+        color: var(--dim);
+      }
+      .l-miss {
+        color: var(--faint);
+      }
+      .l-warn {
+        color: var(--amber);
+      }
+      .l-ticket {
+        color: var(--amber);
+      }
+      .l-hell {
+        color: var(--blood);
+        text-shadow: 0 0 8px rgba(255, 43, 43, 0.6);
+      }
+
+      /* modals */
+      .scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: rgba(0, 0, 0, 0.82);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+      }
+      .dialog {
+        width: min(560px, 94vw);
+        max-height: 88vh;
+        overflow-y: auto;
+        background: linear-gradient(180deg, #131d13, #0a110a);
+        border: 2px solid #2c442c;
+        border-radius: 12px;
+        box-shadow:
+          0 30px 80px #000,
+          inset 0 0 0 1px rgba(0, 0, 0, 0.7);
+        padding: 22px;
+      }
+      .dialog h2 {
+        font-size: 1.9rem;
+        color: var(--phos);
+        margin-bottom: 10px;
+      }
+      .dialog.phone {
+        border-color: var(--blood2);
+      }
+      .dialog.phone h2 {
+        color: var(--blood);
+        text-shadow: 0 0 12px rgba(255, 43, 43, 0.7);
+        animation: ringshake 0.5s linear 3;
+      }
+      @keyframes ringshake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-3px);
+        }
+        75% {
+          transform: translateX(3px);
+        }
+      }
+      .big-num {
+        font-family: var(--disp);
+        font-size: 3rem;
+        color: var(--amber);
+        text-shadow: 0 0 14px rgba(255, 176, 0, 0.6);
+        line-height: 1;
+      }
+      .row {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+      }
+      .row .stat {
+        flex: 1;
+        min-width: 110px;
+        background: #060a06;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 12px;
+        text-align: center;
+      }
+      .row .stat b {
+        display: block;
+        font-family: var(--disp);
+        font-size: 1.7rem;
+        color: var(--phos);
+      }
+      .row .stat span {
+        font-size: 0.6rem;
+        color: var(--dim);
+        letter-spacing: 0.16em;
+      }
+      .mbtn {
+        font-family: var(--disp);
+        font-size: 1.3rem;
+        letter-spacing: 0.08em;
+        padding: 10px 20px;
+        border-radius: 8px;
+        border: 2px solid;
+        transition: 0.12s;
+        width: 100%;
+      }
+      .mbtn.go {
+        background: linear-gradient(180deg, #1d7a2e, #0d3d16);
+        border-color: var(--phos2);
+        color: var(--bone);
+        box-shadow: 0 4px 0 #062209;
+      }
+      .mbtn.go:hover:not(:disabled) {
+        filter: brightness(1.2);
+      }
+      .mbtn.go:disabled {
+        filter: grayscale(0.7) brightness(0.6);
+        cursor: default;
+      }
+      .mbtn.danger {
+        background: transparent;
+        border-color: var(--blood);
+        color: var(--blood);
+      }
+      .mbtn.danger:hover {
+        background: rgba(255, 43, 43, 0.12);
+      }
+      .mbtn.plain {
+        background: var(--panel2);
+        border-color: var(--line2);
+        color: var(--phos);
+      }
+      .mbtn.plain:hover {
+        box-shadow: 0 0 12px rgba(125, 255, 125, 0.25);
+      }
+      .mbtn:active:not(:disabled) {
+        transform: translateY(2px);
+      }
+      .sellrow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 0;
+        border-top: 1px dashed var(--line);
+        font-size: 0.8rem;
+      }
+      .sellrow button {
+        margin-left: auto;
+        background: transparent;
+        border: 1px solid var(--amber);
+        color: var(--amber);
+        padding: 4px 10px;
+        font-family: var(--disp);
+        font-size: 1rem;
+      }
+      .sellrow button:hover {
+        background: rgba(255, 176, 0, 0.1);
+      }
+      .shopgrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 12px 0;
+      }
+      @media (max-width: 520px) {
+        .shopgrid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .charm {
+        border: 1px solid var(--line2);
+        border-radius: 8px;
+        padding: 12px;
+        background: #0a120a;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .charm .ci {
+        font-size: 1.6rem;
+      }
+      .charm h3 {
+        font-size: 1.2rem;
+        color: var(--phos);
+      }
+      .charm p {
+        font-size: 0.7rem;
+        color: var(--dim);
+        flex: 1;
+      }
+      .charm button {
+        font-family: var(--disp);
+        font-size: 1.05rem;
+        padding: 6px;
+        border-radius: 6px;
+        border: 1px solid var(--amber);
+        background: rgba(255, 176, 0, 0.08);
+        color: var(--amber);
+      }
+      .charm button:hover:not(:disabled) {
+        background: rgba(255, 176, 0, 0.18);
+      }
+      .charm button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .help p {
+        font-size: 0.8rem;
+        color: var(--dim);
+        margin-bottom: 8px;
+      }
+      .help b {
+        color: var(--bone);
+      }
+      .help a {
+        color: var(--phos2);
+      }
+      footer {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        padding: 20px;
+        font-size: 0.68rem;
+        color: var(--faint);
+        border-top: 1px solid var(--line);
+      }
+      footer a {
+        color: var(--dim);
+      }
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        transform: translate(-50%, 150%);
+        z-index: 120;
+        background: #0a120a;
+        border: 1px solid var(--amber);
+        color: var(--amber);
+        font-family: var(--disp);
+        font-size: 1.1rem;
+        padding: 10px 20px;
+        border-radius: 8px;
+        box-shadow: 0 10px 30px #000;
+        transition: transform 0.3s;
+        max-width: 92vw;
+        text-align: center;
+      }
+      #toast.show {
+        transform: translate(-50%, 0);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+    <noscript
+      ><style>
+        main,
+        header .hbtns {
+          display: none;
+        }
+      </style></noscript
+    >
+  </head>
+  <body>
+    <div class="crt" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div id="hellfx" aria-hidden="true"></div>
+
+    <header>
+      <div>
+        <div class="logo">LUDKA<em>.NET</em></div>
+        <div class="tag">a cursed machine accepts your browser</div>
+      </div>
+      <div class="hbtns">
+        <button
+          id="muteBtn"
+          class="hbtn"
+          type="button"
+          aria-pressed="false"
+          title="Toggle sound"
+        >
+          🔊 SND
+        </button>
+        <button id="helpBtn" class="hbtn" type="button">? RULES</button>
+        <button id="newBtn" class="hbtn" type="button">↺ NEW RUN</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="cab" aria-label="Slot machine">
+        <div class="sign">
+          <div class="bulbs" aria-hidden="true"></div>
+          <h1>LUDKA.NET</h1>
+          <div class="jp" id="signJp">J A C K P O T</div>
+          <div class="bulbs" aria-hidden="true" style="margin-top: 8px"></div>
+        </div>
+        <div class="reels-wrap">
+          <div class="reels">
+            <div class="window"><div class="strip"></div></div>
+            <div class="window"><div class="strip"></div></div>
+            <div class="window"><div class="strip"></div></div>
+          </div>
+          <div id="popupLayer" aria-hidden="true"></div>
+        </div>
+        <div class="controls">
+          <div class="readout"><b id="coins">0</b><span>COINS 🪙</span></div>
+          <div class="readout">
+            <b id="tickets">0</b><span>TICKETS 🎟</span>
+          </div>
+          <div class="betbox">
+            <button id="betMinus" type="button" aria-label="Lower bet">
+              −
+            </button>
+            <div class="bv"><b id="betVal">5</b><span>BET</span></div>
+            <button id="betPlus" type="button" aria-label="Raise bet">+</button>
+          </div>
+          <button id="spinBtn" type="button">SPIN</button>
+        </div>
+        <button id="begBtn" type="button" hidden>
+          🥫 BEG THE MACHINE (+5 coins · rent +10)
+        </button>
+        <p class="hint">
+          SPACE to spin · ↑/↓ to bet · the payline is the middle row · 🍀 is
+          wild
+        </p>
+      </section>
+
+      <aside class="side">
+        <div class="card deadline">
+          <h2>☎ DEADLINE <small id="roundNum">ROUND 1</small></h2>
+          <div class="rl">RENT DUE</div>
+          <div class="rent" id="rentDue">30</div>
+          <div class="pips" id="pips" aria-label="Spins remaining"></div>
+          <div class="rl" id="spinsLabel">5 SPINS LEFT</div>
+        </div>
+        <div class="card">
+          <h2>🧿 CHARMS</h2>
+          <div class="charmchips" id="charmList">
+            <span class="empty">empty pockets</span>
+          </div>
+        </div>
+        <div class="card">
+          <h2>📜 PAYTABLE <small>× BET</small></h2>
+          <table class="pt">
+            <tbody id="paytable"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>🖨 RECEIPTS</h2>
+          <ul id="logList" role="log"></ul>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      an homage to
+      <a
+        href="https://store.steampowered.com/search/?term=CloverPit"
+        target="_blank"
+        rel="noopener"
+        >CloverPit</a
+      >
+      by Panik Arcade · not affiliated · no real money · the house always wins ·
+      <span id="bestLine"></span>
+    </footer>
+
+    <div class="scrim" id="m-phone" hidden>
+      <div
+        class="dialog phone"
+        role="dialog"
+        aria-modal="true"
+        aria-label="The collector calls"
+      >
+        <h2>☎ THE COLLECTOR CALLS</h2>
+        <p style="color: var(--dim); font-size: 0.8rem">
+          "Rent is due. You know the arrangement."
+        </p>
+        <div class="row">
+          <div class="stat">
+            <b class="big-num" id="phoneDue" style="font-size: 2.2rem">0</b
+            ><span>RENT DUE</span>
+          </div>
+          <div class="stat">
+            <b
+              class="big-num"
+              id="phoneCoins"
+              style="font-size: 2.2rem; color: var(--phos)"
+              >0</b
+            ><span>YOUR COINS</span>
+          </div>
+        </div>
+        <p
+          id="phoneShort"
+          style="color: var(--blood); font-size: 0.8rem"
+          hidden
+        >
+          You are short. Sell a charm, or accept what comes.
+        </p>
+        <div id="sellList"></div>
+        <div
+          style="
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 14px;
+          "
+        >
+          <button id="payBtn" class="mbtn go" type="button">
+            PAY THE RENT
+          </button>
+          <button id="fateBtn" class="mbtn danger" type="button" hidden>
+            ACCEPT FATE
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="scrim" id="m-shop" hidden>
+      <div
+        class="dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Charm shop"
+      >
+        <h2>🧿 THE TRAY OF CHARMS</h2>
+        <p style="color: var(--dim); font-size: 0.8rem">
+          Paid in tickets. The tray does not give refunds.
+        </p>
+        <div class="row">
+          <div class="stat">
+            <b id="shopTickets">0</b><span>TICKETS 🎟</span>
+          </div>
+        </div>
+        <div class="shopgrid" id="shopGrid"></div>
+        <button id="shopGo" class="mbtn go" type="button">
+          BACK TO THE MACHINE →
+        </button>
+      </div>
+    </div>
+
+    <div class="scrim" id="m-over" hidden>
+      <div
+        class="dialog phone"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Game over"
+      >
+        <h2>THE PIT KEEPS YOU.</h2>
+        <p style="color: var(--dim); font-size: 0.8rem">
+          The line goes dead. The reels stop for no one.
+        </p>
+        <div class="row" id="overStats"></div>
+        <p
+          id="overBest"
+          style="color: var(--amber); font-size: 0.75rem; margin-bottom: 12px"
+        ></p>
+        <button id="overNew" class="mbtn go" type="button">
+          ANOTHER SOUL, ANOTHER RUN ↺
+        </button>
+      </div>
+    </div>
+
+    <div class="scrim" id="m-help" hidden>
+      <div
+        class="dialog help"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Rules"
+      >
+        <h2>? HOW TO SURVIVE</h2>
+        <p>
+          <b>Spin.</b> Middle row pays. Triples pay big, pairs pay a little, 🍀
+          is wild. Bet more, win more, bleed faster.
+        </p>
+        <p>
+          <b>Deadline.</b> Every 5 spins the collector calls. Pay the rent or
+          the run ends. Rent grows ~65% each round.
+        </p>
+        <p>
+          <b>Tickets.</b> Triples earn 🎟. Spend them on charms between rounds —
+          they bend the machine in your favor.
+        </p>
+        <p>
+          <b>666.</b> Three of the Number pays 666× your bet and 6 tickets. The
+          screen will let you know.
+        </p>
+        <p>
+          <b>Begging.</b> Broke before the deadline? The machine extends credit:
+          +5 coins now, +10 rent later. It always collects.
+        </p>
+        <p>
+          <b>Selling.</b> At the phone, you may sell charms back for coins at 4×
+          their ticket price. Desperation is a strategy.
+        </p>
+        <p style="margin-top: 12px">
+          A fan homage to
+          <a
+            href="https://store.steampowered.com/search/?term=CloverPit"
+            target="_blank"
+            rel="noopener"
+            >CloverPit</a
+          >
+          (Panik Arcade / Future Friends). No real gambling here — only the
+          feeling.
+        </p>
+        <button
+          id="helpClose"
+          class="mbtn plain"
+          type="button"
+          style="margin-top: 10px"
+        >
+          CLOSE
+        </button>
+      </div>
+    </div>
+
+    <div class="scrim" id="m-confirm" hidden>
+      <div
+        class="dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Abandon run"
+      >
+        <h2>ABANDON THIS RUN?</h2>
+        <p style="color: var(--dim); font-size: 0.8rem">
+          The pit remembers quitters. Your coins and charms will be lost.
+        </p>
+        <div style="display: flex; gap: 10px; margin-top: 14px">
+          <button id="confirmNo" class="mbtn plain" type="button">
+            KEEP PLAYING
+          </button>
+          <button id="confirmYes" class="mbtn danger" type="button">
+            ABANDON
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" role="status"></div>
+    <noscript
+      ><p
+        style="
+          text-align: center;
+          padding: 40px;
+          color: #ffb000;
+          font-family: monospace;
+        "
+      >
+        The machine requires JavaScript. It is, after all, a machine.
+      </p></noscript
+    >
+
+    <script>
+      "use strict";
+      /* ===== DATA ===== */
+      const DATA = {
+        symbols: [
+          { id: "cherry", ch: "🍒", name: "Cherry", w: 24, pay: 6 },
+          { id: "lemon", ch: "🍋", name: "Lemon", w: 20, pay: 8 },
+          { id: "bell", ch: "🔔", name: "Bell", w: 16, pay: 12 },
+          { id: "skull", ch: "💀", name: "Skull", w: 12, pay: 20 },
+          { id: "eye", ch: "👁", name: "Eye", w: 9, pay: 30 },
+          { id: "seven", ch: "7", name: "Seven", w: 6, pay: 60 },
+          {
+            id: "clover",
+            ch: "🍀",
+            name: "Clover",
+            w: 5,
+            pay: 100,
+            wild: true,
+          },
+          {
+            id: "hell",
+            ch: "666",
+            name: "The Number",
+            w: 3,
+            pay: 666,
+            hell: true,
+          },
+        ],
+        charms: [
+          {
+            id: "clover",
+            icon: "🍀",
+            name: "Lucky Clover",
+            cost: 3,
+            max: 2,
+            desc: "The clover grows heavier on the reels. +4 clover weight each.",
+          },
+          {
+            id: "magnet",
+            icon: "🧲",
+            name: "Rusty Magnet",
+            cost: 4,
+            max: 1,
+            desc: "25% chance the last reel is dragged toward a triple.",
+          },
+          {
+            id: "blood",
+            icon: "🩸",
+            name: "Blood Pact",
+            cost: 5,
+            max: 1,
+            desc: "All wins ×2. Rent +25%. The house notices.",
+          },
+          {
+            id: "key",
+            icon: "🗝️",
+            name: "Skeleton Key",
+            cost: 4,
+            max: 3,
+            desc: "Skips one deadline, then breaks. The lock asks no questions.",
+          },
+          {
+            id: "tooth",
+            icon: "🦷",
+            name: "Golden Tooth",
+            cost: 3,
+            max: 1,
+            desc: "+1 ticket on every triple.",
+          },
+          {
+            id: "candle",
+            icon: "🕯️",
+            name: "Wax Candle",
+            cost: 3,
+            max: 2,
+            desc: "+1 spin before each deadline. It burns for you.",
+          },
+        ],
+        config: {
+          startCoins: 50,
+          startBet: 5,
+          minBet: 1,
+          maxBet: 25,
+          spinsPerRound: 5,
+          baseRent: 30,
+          rentGrowth: 1.65,
+          begCoins: 5,
+          begDebt: 10,
+          sellRate: 4,
+        },
+      };
+      DATA.sym = (id) => DATA.symbols.find((s) => s.id === id);
+      DATA.rent = (round, blood) =>
+        Math.round(
+          DATA.config.baseRent *
+            Math.pow(DATA.config.rentGrowth, round - 1) *
+            (blood ? 1.25 : 1),
+        );
+    </script>
+
+    <script>
+      "use strict";
+      /* ===== REELS ===== */
+      window.Reels = (function () {
+        const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let R = [];
+        const rnd = () =>
+          DATA.symbols[(Math.random() * DATA.symbols.length) | 0].id;
+
+        function cell(id) {
+          const s = DATA.sym(id);
+          const d = document.createElement("div");
+          d.className = "cell sym-" + id;
+          d.innerHTML = "<span>" + s.ch + "</span>";
+          return d;
+        }
+        function render(r, ids) {
+          r.strip.innerHTML = "";
+          ids.forEach((id) => r.strip.appendChild(cell(id)));
+          r.strip.style.transform = "translateY(0)";
+          r.cur = ids.slice();
+        }
+        function init(els) {
+          R = els.map((el) => ({
+            el,
+            strip: el.querySelector(".strip"),
+            cur: ["skull", "seven", "clover"],
+            busy: false,
+          }));
+          R.forEach((r) => render(r, r.cur));
+          addEventListener("resize", () =>
+            R.forEach((r) => {
+              if (!r.busy) render(r, r.cur);
+            }),
+          );
+        }
+        function spin(targets, opt) {
+          const H = R[0].el.clientHeight / 3;
+          let done = 0;
+          R.forEach((r, i) => {
+            r.busy = true;
+            const cells = r.cur.slice();
+            const n = 20 + i * 7;
+            for (let k = 0; k < n; k++) cells.push(rnd());
+            cells.push(rnd(), targets[i], rnd());
+            r.strip.innerHTML = "";
+            cells.forEach((id) => r.strip.appendChild(cell(id)));
+            r.strip.classList.add("blurred");
+            const D = (cells.length - 3) * H;
+            const dur = RM ? 180 : opt.dur[i] || 1200 + i * 450;
+            const t0 = performance.now();
+            function frame(t) {
+              const p = Math.min(1, (t - t0) / dur);
+              let y = D * (1 - Math.pow(1 - p, 3));
+              if (p >= 1) {
+                const q = Math.min(1, (t - t0 - dur) / 140);
+                y = D + Math.sin(q * Math.PI) * 7 * (1 - q);
+                if (q >= 1) {
+                  r.strip.style.transform = "translateY(" + -D + "px)";
+                  r.strip.classList.remove("blurred");
+                  r.cur = cells.slice(-3);
+                  r.busy = false;
+                  r.el.classList.add("landed");
+                  setTimeout(() => r.el.classList.remove("landed"), 260);
+                  if (opt.onStop) opt.onStop(i);
+                  if (++done === R.length && opt.onDone) opt.onDone();
+                  return;
+                }
+              }
+              r.strip.style.transform = "translateY(" + -y + "px)";
+              requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+          });
+        }
+        function flashMiddle() {
+          R.forEach((r) => {
+            const mid = r.strip.children[r.strip.children.length - 2];
+            if (mid) {
+              mid.classList.add("hit");
+              setTimeout(() => mid.classList.remove("hit"), 850);
+            }
+          });
+        }
+        return { init, spin, flashMiddle };
+      })();
+    </script>
+
+    <script>
+      /* ===== GAME ===== */
+      (function () {
+        "use strict";
+        const $ = (s) => document.querySelector(s),
+          $$ = (s) => Array.from(document.querySelectorAll(s));
+        const C = DATA.config;
+
+        let best = { rounds: 0, won: 0 },
+          muted = false;
+        try {
+          const sv = JSON.parse(localStorage.getItem("ludka-save") || "{}");
+          best = sv.best || best;
+          muted = !!sv.muted;
+        } catch (e) {}
+        function persist() {
+          try {
+            localStorage.setItem("ludka-save", JSON.stringify({ best, muted }));
+          } catch (e) {}
+        }
+
+        const Snd = {
+          ctx: null,
+          g: null,
+          ensure() {
+            if (muted) return null;
+            if (!this.ctx) {
+              const A = window.AudioContext || window.webkitAudioContext;
+              if (!A) return null;
+              this.ctx = new A();
+              this.g = this.ctx.createGain();
+              this.g.gain.value = 0.5;
+              this.g.connect(this.ctx.destination);
+            }
+            if (this.ctx.state === "suspended") this.ctx.resume();
+            return this.ctx;
+          },
+          t(f, d, type, v, dl, slide) {
+            const c = this.ensure();
+            if (!c) return;
+            const t0 = c.currentTime + (dl || 0),
+              o = c.createOscillator(),
+              g = c.createGain();
+            o.type = type || "square";
+            o.frequency.setValueAtTime(f, t0);
+            if (slide)
+              o.frequency.exponentialRampToValueAtTime(
+                Math.max(30, f + slide),
+                t0 + d,
+              );
+            g.gain.setValueAtTime(0, t0);
+            g.gain.linearRampToValueAtTime(v || 0.06, t0 + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+            o.connect(g);
+            g.connect(this.g);
+            o.start(t0);
+            o.stop(t0 + d + 0.05);
+          },
+          click() {
+            this.t(220, 0.06, "square", 0.05);
+          },
+          bet() {
+            this.t(330, 0.05, "square", 0.04);
+          },
+          tick() {
+            this.t(900 + Math.random() * 200, 0.02, "square", 0.02);
+          },
+          thunk() {
+            this.t(140, 0.12, "sine", 0.09, 0, -60);
+            this.t(70, 0.15, "sine", 0.07, 0.02);
+          },
+          win() {
+            [0, 4, 7].forEach((st, i) =>
+              this.t(
+                440 * Math.pow(2, st / 12),
+                0.14,
+                "square",
+                0.05,
+                i * 0.09,
+              ),
+            );
+          },
+          big() {
+            [0, 4, 7, 12, 16, 19, 24].forEach((st, i) =>
+              this.t(
+                440 * Math.pow(2, st / 12),
+                0.16,
+                "square",
+                0.06,
+                i * 0.08,
+              ),
+            );
+          },
+          hell() {
+            this.t(66, 0.9, "sawtooth", 0.09, 0, -20);
+            this.t(666, 0.7, "sawtooth", 0.05, 0.05, -300);
+            this.t(13, 0.9, "sine", 0.08);
+          },
+          ring() {
+            [0, 0.18, 0.36, 0.54].forEach((d, i) =>
+              this.t(i % 2 ? 1180 : 940, 0.14, "square", 0.05, d),
+            );
+          },
+          pay() {
+            this.t(392, 0.1, "square", 0.05);
+            this.t(523, 0.12, "square", 0.05, 0.09);
+            this.t(659, 0.16, "square", 0.05, 0.18);
+          },
+          heart() {
+            this.t(55, 0.1, "sine", 0.08);
+            this.t(50, 0.12, "sine", 0.06, 0.16);
+          },
+          dead() {
+            this.t(220, 0.5, "sawtooth", 0.07, 0, -160);
+            this.t(110, 0.8, "sawtooth", 0.06, 0.2, -70);
+          },
+        };
+        let tickTimer = null;
+        function startTicks() {
+          stopTicks();
+          tickTimer = setInterval(() => Snd.tick(), 75);
+        }
+        function stopTicks() {
+          if (tickTimer) {
+            clearInterval(tickTimer);
+            tickTimer = null;
+          }
+        }
+
+        const S = {
+          coins: 0,
+          tickets: 0,
+          round: 1,
+          spinsLeft: 0,
+          bet: 5,
+          state: "idle",
+          charms: {},
+          debtAdd: 0,
+          stats: { won: 0, best: 0, spins: 0 },
+        };
+        function resetS() {
+          S.coins = C.startCoins;
+          S.tickets = 0;
+          S.round = 1;
+          S.spinsLeft = C.spinsPerRound;
+          S.bet = C.startBet;
+          S.state = "idle";
+          S.charms = {};
+          S.debtAdd = 0;
+          S.stats = { won: 0, best: 0, spins: 0 };
+        }
+        const rentDue = () => DATA.rent(S.round, !!S.charms.blood) + S.debtAdd;
+        const spinsPerRound = () => C.spinsPerRound + (S.charms.candle || 0);
+
+        const toastEl = $("#toast");
+        let toastT = null;
+        function toast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add("show");
+          clearTimeout(toastT);
+          toastT = setTimeout(() => toastEl.classList.remove("show"), 2400);
+        }
+        function log(msg, cls) {
+          const li = document.createElement("li");
+          li.className = "l-" + (cls || "ok");
+          li.textContent = msg;
+          const list = $("#logList");
+          list.prepend(li);
+          while (list.children.length > 7) list.lastChild.remove();
+        }
+        function popup(txt, hell) {
+          const d = document.createElement("div");
+          d.className = "pop" + (hell ? " hellpop" : "");
+          d.textContent = txt;
+          $("#popupLayer").appendChild(d);
+          setTimeout(() => d.remove(), 1300);
+        }
+        function openModal(id) {
+          $$(".scrim").forEach((m) => (m.hidden = true));
+          $("#m-" + id).hidden = false;
+        }
+        function closeModals() {
+          $$(".scrim").forEach((m) => (m.hidden = true));
+        }
+        const anyModal = () => $$(".scrim").some((m) => !m.hidden);
+
+        function weighted() {
+          let tot = 0;
+          const ws = DATA.symbols.map((s) => {
+            let w = s.w;
+            if (s.id === "clover") w += 4 * (S.charms.clover || 0);
+            tot += w;
+            return w;
+          });
+          let r = Math.random() * tot;
+          for (let i = 0; i < ws.length; i++) {
+            r -= ws[i];
+            if (r <= 0) return DATA.symbols[i].id;
+          }
+          return "cherry";
+        }
+        function pickTargets() {
+          const t = [weighted(), weighted(), weighted()];
+          if (S.charms.magnet && Math.random() < 0.25) {
+            const a = DATA.sym(t[0]),
+              b = DATA.sym(t[1]);
+            if (t[0] === t[1] && !a.wild) t[2] = t[0];
+            else if (a.wild && !b.wild) t[2] = t[1];
+            else if (b.wild && !a.wild) t[2] = t[0];
+          }
+          return t;
+        }
+        function evalSpin(ids, bet) {
+          const s = ids.map(DATA.sym),
+            blood = S.charms.blood ? 2 : 1;
+          if (s.every((x) => x.hell))
+            return {
+              coins: 666 * bet * blood,
+              tickets: 6,
+              kind: "hell",
+              label: "666 — THE NUMBER ANSWERS",
+            };
+          const nonWild = s.filter((x) => !x.wild);
+          const uniq = [...new Set(nonWild.map((x) => x.id))];
+          if (uniq.length <= 1) {
+            const sym = uniq.length ? DATA.sym(uniq[0]) : DATA.sym("clover");
+            return {
+              coins: sym.pay * bet * blood,
+              tickets: 1 + (S.charms.tooth ? 1 : 0),
+              kind: "triple",
+              label: "TRIPLE " + sym.name.toUpperCase(),
+            };
+          }
+          const wild = s.filter((x) => x.wild).length;
+          const counts = {};
+          nonWild.forEach((x) => (counts[x.id] = (counts[x.id] || 0) + 1));
+          let pair = null;
+          for (const id in counts)
+            if (counts[id] >= 2) {
+              pair = DATA.sym(id);
+              break;
+            }
+          if (!pair && wild >= 1 && nonWild.length === 2)
+            pair = nonWild.reduce((a, b) => (a.pay >= b.pay ? a : b));
+          if (pair)
+            return {
+              coins: Math.max(1, Math.ceil(pair.pay / 5)) * bet * blood,
+              tickets: 0,
+              kind: "pair",
+              label: "PAIR OF " + pair.name.toUpperCase(),
+            };
+          return {
+            coins: 0,
+            tickets: 0,
+            kind: "miss",
+            label: "THE REELS LAUGH",
+          };
+        }
+
+        function setBusy(v) {
+          $("#newBtn").disabled = v;
+          $("#betMinus").disabled = v || S.bet <= C.minBet;
+          $("#betPlus").disabled =
+            v || S.bet >= Math.min(C.maxBet, Math.max(S.coins, C.minBet));
+          $("#spinBtn").disabled = v || S.state !== "idle" || S.coins < S.bet;
+        }
+        function renderStats() {
+          if (S.coins >= C.minBet && S.bet > S.coins) S.bet = S.coins;
+          $("#coins").textContent = S.coins;
+          $("#tickets").textContent = S.tickets;
+          $("#betVal").textContent = S.bet;
+          $("#begBtn").hidden = !(S.state === "idle" && S.coins < C.minBet);
+          setBusy(S.state === "spinning");
+        }
+        function renderDeadline() {
+          $("#roundNum").textContent = "ROUND " + S.round;
+          $("#rentDue").textContent = rentDue();
+          const total = spinsPerRound(),
+            pips = $("#pips");
+          pips.innerHTML = "";
+          for (let i = 0; i < total; i++) {
+            const p = document.createElement("span");
+            p.className =
+              "pip" +
+              (i < S.spinsLeft ? " on" : "") +
+              (S.spinsLeft === 1 && i === 0 ? " last" : "");
+            pips.appendChild(p);
+          }
+          $("#spinsLabel").textContent =
+            S.spinsLeft + " SPIN" + (S.spinsLeft === 1 ? "" : "S") + " LEFT";
+        }
+        function renderCharms() {
+          const wrap = $("#charmList");
+          wrap.innerHTML = "";
+          const owned = Object.entries(S.charms).filter(([, n]) => n > 0);
+          if (!owned.length) {
+            wrap.innerHTML = '<span class="empty">empty pockets</span>';
+            return;
+          }
+          owned.forEach(([id, n]) => {
+            const ch = DATA.charms.find((c) => c.id === id);
+            const d = document.createElement("span");
+            d.className = "cchip";
+            d.innerHTML =
+              ch.icon + " " + ch.name + (n > 1 ? " <b>×" + n + "</b>" : "");
+            wrap.appendChild(d);
+          });
+        }
+        function renderAll() {
+          renderStats();
+          renderDeadline();
+          renderCharms();
+          renderBest();
+        }
+        function renderBest() {
+          $("#bestLine").textContent = best.rounds
+            ? "best run: " + best.rounds + " rounds · " + best.won + " 🪙 won"
+            : "the pit has no memory of you yet";
+        }
+        function buildPaytable() {
+          $("#paytable").innerHTML =
+            DATA.symbols
+              .map(
+                (s) =>
+                  "<tr" +
+                  (s.hell ? ' class="hellrow"' : "") +
+                  "><td>" +
+                  s.ch +
+                  "</td><td>" +
+                  s.name +
+                  (s.wild ? " · wild" : "") +
+                  "</td><td>" +
+                  s.pay +
+                  "</td><td>" +
+                  Math.ceil(s.pay / 5) +
+                  "</td></tr>",
+              )
+              .join("") +
+            '<tr><td></td><td style="color:var(--faint)">triple / pair</td><td></td><td></td></tr>';
+        }
+
+        function spin() {
+          if (S.state !== "idle" || anyModal()) return;
+          if (S.coins < S.bet) {
+            toast("Not enough coins. The machine suggests begging.");
+            return;
+          }
+          S.state = "spinning";
+          S.coins -= S.bet;
+          S.stats.spins++;
+          renderStats();
+          Snd.click();
+          startTicks();
+          Reels.spin(pickTargets(), {
+            dur: [1150, 1650, 2150],
+            onStop: () => Snd.thunk(),
+            onDone: () => {
+              stopTicks();
+              resolve();
+            },
+          });
+          function resolve() {
+            const ids = $$(".window .strip").map((st) =>
+              st.children[st.children.length - 2].className
+                .replace("cell sym-", "")
+                .replace(" hit", ""),
+            );
+            const res = evalSpin(ids, S.bet);
+            if (res.coins > 0) {
+              S.coins += res.coins;
+              S.stats.won += res.coins;
+              S.stats.best = Math.max(S.stats.best, res.coins);
+              popup("+" + res.coins, res.kind === "hell");
+              log(
+                "+" + res.coins + " 🪙 " + res.label,
+                res.kind === "hell"
+                  ? "hell"
+                  : res.kind === "triple"
+                    ? "win"
+                    : "ok",
+              );
+              Reels.flashMiddle();
+              if (res.kind === "hell") {
+                Snd.hell();
+                document.body.classList.add("hell");
+                setTimeout(() => document.body.classList.remove("hell"), 2300);
+              } else if (res.kind === "triple") Snd.big();
+              else Snd.win();
+            } else log("−" + S.bet + " 🪙 " + res.label, "miss");
+            if (res.tickets) {
+              S.tickets += res.tickets;
+              log("+" + res.tickets + " 🎟 tickets", "ticket");
+            }
+            S.spinsLeft--;
+            if (S.spinsLeft <= 0) {
+              S.state = "deadline";
+              renderAll();
+              setTimeout(deadline, 650);
+            } else {
+              S.state = "idle";
+              renderAll();
+              if (S.spinsLeft === 1) Snd.heart();
+            }
+          }
+        }
+        function deadline() {
+          if (S.charms.key > 0) {
+            S.charms.key--;
+            if (!S.charms.key) delete S.charms.key;
+            log("🗝 The lock clicks open. Deadline skipped.", "ticket");
+            toast("Skeleton Key consumed — the collector walks past.");
+            nextRound();
+            openShop();
+            return;
+          }
+          Snd.ring();
+          renderPhone();
+          openModal("phone");
+        }
+        function nextRound() {
+          S.round++;
+          S.debtAdd = 0;
+          S.spinsLeft = spinsPerRound();
+          renderAll();
+        }
+        function renderPhone() {
+          const due = rentDue();
+          $("#phoneDue").textContent = due;
+          $("#phoneCoins").textContent = S.coins;
+          const short = S.coins < due;
+          $("#phoneShort").hidden = !short;
+          $("#payBtn").disabled = short;
+          $("#fateBtn").hidden = !short;
+          const list = $("#sellList");
+          list.innerHTML = "";
+          Object.entries(S.charms)
+            .filter(([, n]) => n > 0)
+            .forEach(([id, n]) => {
+              const ch = DATA.charms.find((c) => c.id === id);
+              const row = document.createElement("div");
+              row.className = "sellrow";
+              row.innerHTML =
+                "<span>" +
+                ch.icon +
+                " " +
+                ch.name +
+                (n > 1 ? " ×" + n : "") +
+                "</span>";
+              const b = document.createElement("button");
+              b.type = "button";
+              b.textContent = "SELL +" + ch.cost * C.sellRate + " 🪙";
+              b.addEventListener("click", () => sell(id));
+              row.appendChild(b);
+              list.appendChild(row);
+            });
+        }
+        function sell(id) {
+          const ch = DATA.charms.find((c) => c.id === id);
+          if (!S.charms[id]) return;
+          S.charms[id]--;
+          if (!S.charms[id]) delete S.charms[id];
+          const gain = ch.cost * C.sellRate;
+          S.coins += gain;
+          log("Sold " + ch.name + " +" + gain + " 🪙", "warn");
+          Snd.click();
+          renderPhone();
+          renderAll();
+        }
+        function payRent() {
+          const due = rentDue();
+          if (S.coins < due) return;
+          S.coins -= due;
+          log("−" + due + " 🪙 RENT PAID — round " + S.round, "warn");
+          Snd.pay();
+          closeModals();
+          nextRound();
+          openShop();
+        }
+        function openShop() {
+          S.state = "shop";
+          renderShop();
+          openModal("shop");
+        }
+        function renderShop() {
+          $("#shopTickets").textContent = S.tickets;
+          const grid = $("#shopGrid");
+          grid.innerHTML = "";
+          DATA.charms.forEach((ch) => {
+            const owned = S.charms[ch.id] || 0,
+              maxed = owned >= ch.max;
+            const d = document.createElement("div");
+            d.className = "charm";
+            d.innerHTML =
+              '<div class="ci">' +
+              ch.icon +
+              "</div><h3>" +
+              ch.name +
+              (owned ? " ·owned " + owned : "") +
+              "</h3><p>" +
+              ch.desc +
+              "</p>";
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = maxed ? "MAX" : "BUY — " + ch.cost + " 🎟";
+            b.disabled = maxed || S.tickets < ch.cost;
+            b.addEventListener("click", () => buy(ch.id));
+            d.appendChild(b);
+            grid.appendChild(d);
+          });
+        }
+        function buy(id) {
+          const ch = DATA.charms.find((c) => c.id === id),
+            owned = S.charms[id] || 0;
+          if (owned >= ch.max || S.tickets < ch.cost) return;
+          S.tickets -= ch.cost;
+          S.charms[id] = owned + 1;
+          if (id === "candle") S.spinsLeft++;
+          Snd.pay();
+          log(ch.icon + " " + ch.name + " acquired.", "ticket");
+          renderShop();
+          renderAll();
+        }
+        function shopContinue() {
+          closeModals();
+          S.state = "idle";
+          renderAll();
+        }
+        function fate() {
+          closeModals();
+          gameOver();
+        }
+        function gameOver() {
+          S.state = "dead";
+          Snd.dead();
+          best.rounds = Math.max(best.rounds, S.round - 1);
+          best.won = Math.max(best.won, S.stats.won);
+          persist();
+          $("#overStats").innerHTML =
+            '<div class="stat"><b>' +
+            (S.round - 1) +
+            "</b><span>ROUNDS SURVIVED</span></div>" +
+            '<div class="stat"><b>' +
+            S.stats.won +
+            "</b><span>TOTAL WON 🪙</span></div>" +
+            '<div class="stat"><b>' +
+            S.stats.best +
+            "</b><span>BEST HIT</span></div>" +
+            '<div class="stat"><b>' +
+            S.stats.spins +
+            "</b><span>SPINS</span></div>";
+          $("#overBest").textContent =
+            "the pit remembers: best run " +
+            best.rounds +
+            " rounds · " +
+            best.won +
+            " 🪙";
+          renderBest();
+          openModal("over");
+        }
+        function newRun(force) {
+          if (!force && S.state !== "dead" && S.stats.spins > 0) {
+            openModal("confirm");
+            return;
+          }
+          resetS();
+          closeModals();
+          renderAll();
+          log("A new soul sits down. Round 1.", "warn");
+        }
+        function beg() {
+          if (S.state !== "idle" || S.coins >= C.minBet) return;
+          S.coins += C.begCoins;
+          S.debtAdd += C.begDebt;
+          log(
+            "+" +
+              C.begCoins +
+              " 🪙 The machine extends credit. Rent +" +
+              C.begDebt +
+              ".",
+            "warn",
+          );
+          Snd.click();
+          renderAll();
+        }
+        function changeBet(d) {
+          if (S.state !== "idle") return;
+          const cap = Math.min(C.maxBet, Math.max(S.coins, C.minBet));
+          const nv = Math.min(cap, Math.max(C.minBet, S.bet + d));
+          if (nv !== S.bet) {
+            S.bet = nv;
+            Snd.bet();
+            renderStats();
+          }
+        }
+        function updateMuteBtn() {
+          const b = $("#muteBtn");
+          b.textContent = muted ? "🔇 MUTE" : "🔊 SND";
+          b.setAttribute("aria-pressed", String(muted));
+        }
+
+        $("#spinBtn").addEventListener("click", spin);
+        $("#betMinus").addEventListener("click", () => changeBet(-1));
+        $("#betPlus").addEventListener("click", () => changeBet(1));
+        $("#begBtn").addEventListener("click", beg);
+        $("#payBtn").addEventListener("click", payRent);
+        $("#fateBtn").addEventListener("click", fate);
+        $("#shopGo").addEventListener("click", shopContinue);
+        $("#overNew").addEventListener("click", () => newRun(true));
+        $("#newBtn").addEventListener("click", () => newRun(false));
+        $("#confirmYes").addEventListener("click", () => newRun(true));
+        $("#confirmNo").addEventListener("click", closeModals);
+        $("#helpBtn").addEventListener("click", () => {
+          Snd.click();
+          openModal("help");
+        });
+        $("#helpClose").addEventListener("click", closeModals);
+        $("#muteBtn").addEventListener("click", () => {
+          muted = !muted;
+          persist();
+          updateMuteBtn();
+          if (!muted) Snd.click();
+          else if (Snd.ctx) Snd.ctx.suspend();
+          toast(muted ? "The pit goes quiet." : "The pit hums again.");
+        });
+        addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            if (!$("#m-help").hidden || !$("#m-confirm").hidden) closeModals();
+            else if (!$("#m-shop").hidden) shopContinue();
+            return;
+          }
+          if (anyModal()) return;
+          const tag = (document.activeElement || {}).tagName;
+          if (tag === "INPUT" || tag === "TEXTAREA") return;
+          if (e.code === "Space" && tag !== "BUTTON") {
+            e.preventDefault();
+            spin();
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            changeBet(1);
+          } else if (e.key === "ArrowDown") {
+            e.preventDefault();
+            changeBet(-1);
+          }
+        });
+
+        Reels.init($$(".window"));
+        buildPaytable();
+        resetS();
+        updateMuteBtn();
+        renderAll();
+        log(
+          "The machine wakes up. Rent due: " +
+            rentDue() +
+            " 🪙 in " +
+            S.spinsLeft +
+            " spins.",
+          "warn",
+        );
+      })();
+    </script>
+  </body>
+</html>
